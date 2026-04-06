@@ -16,9 +16,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val PrdBackground = Color(0xFFFAFAFA)
-val PrdPrimary = Color(0xFF3949AB)
-val PrdAccent = Color(0xFF43A047)
 
 @Composable
 fun WelcomeScreen(

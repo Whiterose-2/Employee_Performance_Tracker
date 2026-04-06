@@ -30,5 +30,8 @@ class EmployeeRepository(
     // --- Performance Operations ---
     fun getEvaluationsForEmployee(empId: Int): Flow<List<Performance>> = performanceDao.getEvaluationsForEmployee(empId)
 
+    // NEW: Expose all evaluations for Analytics
+    fun getAllEvaluations(): Flow<List<Performance>> = performanceDao.getAllEvaluations()
+
     suspend fun insertPerformance(performance: Performance) = performanceDao.insertPerformance(performance)
 }

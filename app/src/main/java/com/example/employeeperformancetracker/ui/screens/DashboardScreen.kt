@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -23,28 +22,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// --- Final PRD Color Palette ---
+// Established PRD colors
+val PrdPrimary = Color(0xFF3949AB)
+val PrdAccent = Color(0xFF43A047)
+val PrdBackground = Color(0xFFFAFAFA)
 val PrdAlert = Color(0xFFF44336)
 val PrdSurface = Color(0xFFFFFFFF)
 
 @Composable
-fun DashboardScreen() {
-    Scaffold(
-        bottomBar = { CustomBottomNav() }
-    ) { padding ->
+fun DashboardScreen(
+    onViewEmployeesClick: () -> Unit = {},
+    onViewAnalyticsClick: () -> Unit = {}
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PrdBackground)
+    ) {
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(PrdBackground)
-                .padding(padding)
+            modifier = Modifier.fillMaxSize()
         ) {
-            // --- 1. THE HEADER (Extended for more overlap) ---
+            // --- 1. THE HEADER ---
             item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(300.dp) // Taller to accommodate the massive data cards
-                ) {
+                Box(modifier = Modifier.fillMaxWidth().height(280.dp)) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         val width = size.width
                         val height = size.height
@@ -52,8 +52,8 @@ fun DashboardScreen() {
                         val path1 = Path().apply {
                             moveTo(0f, 0f)
                             lineTo(width, 0f)
-                            lineTo(width, height * 0.7f)
-                            cubicTo(width * 0.7f, height * 0.9f, width * 0.3f, height * 0.6f, 0f, height * 0.8f)
+                            lineTo(width, height * 0.75f)
+                            cubicTo(width * 0.7f, height * 0.95f, width * 0.3f, height * 0.65f, 0f, height * 0.85f)
                             close()
                         }
                         drawPath(path1, PrdPrimary.copy(alpha = 0.7f))
@@ -61,8 +61,8 @@ fun DashboardScreen() {
                         val path2 = Path().apply {
                             moveTo(0f, 0f)
                             lineTo(width, 0f)
-                            lineTo(width, height * 0.6f)
-                            cubicTo(width * 0.75f, height * 0.75f, width * 0.25f, height * 0.95f, 0f, height * 0.7f)
+                            lineTo(width, height * 0.65f)
+                            cubicTo(width * 0.75f, height * 0.8f, width * 0.25f, height * 1.0f, 0f, height * 0.75f)
                             close()
                         }
                         drawPath(path2, PrdPrimary)
@@ -76,47 +76,49 @@ fun DashboardScreen() {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.Top
                         ) {
                             Column {
-                                Text("Analytics Dashboard", color = Color.White.copy(alpha = 0.8f), fontSize = 16.sp)
-                                Text("Company\nOverview", color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Black, lineHeight = 38.sp)
+                                Text("Analytics Dashboard", color = Color.White.copy(alpha = 0.8f), fontSize = 14.sp)
+                                Text(
+                                    text = "Company\nOverview",
+                                    color = Color.White,
+                                    fontSize = 44.sp,
+                                    fontWeight = FontWeight.Black,
+                                    lineHeight = 46.sp
+                                )
                             }
                             IconButton(onClick = {}, modifier = Modifier.background(Color.White.copy(alpha = 0.2f), CircleShape).size(48.dp)) {
                                 Icon(Icons.Default.Notifications, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
                             }
                         }
 
-                        // Subtle background sparkline
-                        Canvas(modifier = Modifier.fillMaxWidth().height(40.dp).padding(top = 16.dp)) {
+                        Canvas(modifier = Modifier.fillMaxWidth().height(30.dp).padding(top = 10.dp)) {
                             val path = Path().apply {
-                                moveTo(0f, size.height)
-                                cubicTo(size.width * 0.2f, size.height * 0.2f, size.width * 0.4f, size.height * 0.9f, size.width * 0.6f, size.height * 0.4f)
-                                cubicTo(size.width * 0.8f, size.height * 0.1f, size.width, size.height * 0.5f, size.width, size.height * 0.2f)
+                                moveTo(0f, size.height * 0.5f)
+                                cubicTo(size.width * 0.3f, size.height * 1.2f, size.width * 0.7f, size.height * -0.2f, size.width, size.height * 0.5f)
                             }
-                            drawPath(path, Color.White.copy(alpha = 0.4f), style = Stroke(width = 3.dp.toPx()))
+                            drawPath(path, Color.White.copy(alpha = 0.5f), style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
                         }
                     }
                 }
             }
 
-            // --- 2. HIGH DENSITY DATA GRID (Floating over the curves) ---
+            // --- 2. THE DATA GRID ---
             item {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp)
-                        .offset(y = (-60).dp) // Aggressive overlap for that premium layered look
+                        .offset(y = (-55).dp)
                 ) {
-                    // NEW: Primary Task Progress Card
                     TaskProgressCard()
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // 2x2 Grid for detailed metrics
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        StatCardPro(Modifier.weight(1f), "Total Staff", "124", "+12%", Icons.Default.Groups, PrdPrimary)
-                        StatCardPro(Modifier.weight(1f), "Avg Score", "4.8", "+0.3", Icons.Default.AutoGraph, PrdAccent)
+                        StatCardPro(Modifier.weight(1f).clickable { onViewEmployeesClick() }, "Total Staff", "124", "+12%", Icons.Default.Groups, PrdPrimary)
+                        StatCardPro(Modifier.weight(1f).clickable { onViewAnalyticsClick() }, "Avg Score", "4.8", "+0.3", Icons.Default.AutoGraph, PrdAccent)
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -128,14 +130,14 @@ fun DashboardScreen() {
                 }
             }
 
-            // --- 3. TOP PERFORMERS ---
+            // --- 3. TOP TALENT ---
             item {
                 Text(
                     text = "Top Talent",
-                    fontSize = 28.sp,
+                    fontSize = 26.sp,
                     fontWeight = FontWeight.Black,
                     color = Color.Black,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(start = 24.dp, bottom = 12.dp)
                 )
             }
 
@@ -147,46 +149,31 @@ fun DashboardScreen() {
                 DetailedPerformerCard(person)
             }
 
-            item { Spacer(modifier = Modifier.height(40.dp)) }
+            item { Spacer(modifier = Modifier.height(30.dp)) }
         }
     }
 }
 
-// --- THE NEW PROGRESS WIDGET ---
+// --- HELPER COMPOSABLES (Ensuring no more "Unresolved Reference" errors) ---
+
 @Composable
 fun TaskProgressCard() {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(12.dp), // Deep shadow
+        elevation = CardDefaults.cardElevation(12.dp),
         colors = CardDefaults.cardColors(PrdSurface),
         shape = RoundedCornerShape(24.dp)
     ) {
-        Row(
-            modifier = Modifier.padding(24.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(modifier = Modifier.padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text("Weekly Sprint", fontWeight = FontWeight.Bold, color = Color.Gray, fontSize = 14.sp)
                 Spacer(Modifier.height(4.dp))
                 Text("142 / 170", fontWeight = FontWeight.Black, fontSize = 32.sp, color = Color.Black)
                 Text("Tasks Completed", fontSize = 14.sp, color = PrdPrimary, fontWeight = FontWeight.Bold)
             }
-
-            // Overlapping Circular Progress Rings
             Box(contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(
-                    progress = 1f,
-                    color = PrdBackground,
-                    strokeWidth = 8.dp,
-                    modifier = Modifier.size(80.dp)
-                )
-                CircularProgressIndicator(
-                    progress = 0.83f, // 83% completion rate
-                    color = PrdAccent,
-                    strokeWidth = 8.dp,
-                    strokeCap = StrokeCap.Round,
-                    modifier = Modifier.size(80.dp)
-                )
+                CircularProgressIndicator(progress = 1f, color = PrdBackground, strokeWidth = 8.dp, modifier = Modifier.size(80.dp))
+                CircularProgressIndicator(progress = 0.83f, color = PrdAccent, strokeWidth = 8.dp, strokeCap = StrokeCap.Round, modifier = Modifier.size(80.dp))
                 Text("83%", fontWeight = FontWeight.Black, fontSize = 18.sp, color = Color.Black)
             }
         }
@@ -199,14 +186,14 @@ fun StatCardPro(modifier: Modifier, title: String, value: String, trend: String,
         modifier = modifier,
         elevation = CardDefaults.cardElevation(8.dp),
         colors = CardDefaults.cardColors(PrdSurface),
-        shape = RoundedCornerShape(24.dp)
+        shape = RoundedCornerShape(20.dp)
     ) {
         Column(Modifier.padding(20.dp)) {
             Icon(icon, null, tint = color, modifier = Modifier.size(32.dp))
             Spacer(modifier = Modifier.height(16.dp))
             Text(value, fontSize = 32.sp, fontWeight = FontWeight.Black, color = Color.Black)
             Text(title, fontSize = 14.sp, color = Color.DarkGray, fontWeight = FontWeight.Bold)
-            Text(trend, fontSize = 12.sp, color = color, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 4.dp))
+            Text(trend, fontSize = 12.sp, color = color, fontWeight = FontWeight.ExtraBold)
         }
     }
 }
@@ -216,45 +203,27 @@ data class Performer(val name: String, val role: String, val score: Float)
 @Composable
 fun DetailedPerformerCard(person: Performer) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
         colors = CardDefaults.cardColors(PrdSurface),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(4.dp)
+        shape = RoundedCornerShape(16.dp),
+        elevation = CardDefaults.cardElevation(2.dp)
     ) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(60.dp).clip(CircleShape).background(PrdPrimary.copy(0.15f)), Alignment.Center) {
-                Text(person.name.take(1), fontWeight = FontWeight.Black, color = PrdPrimary, fontSize = 24.sp)
+            Box(Modifier.size(56.dp).clip(CircleShape).background(PrdPrimary.copy(0.1f)), Alignment.Center) {
+                Text(person.name.take(1), fontWeight = FontWeight.Black, color = PrdPrimary, fontSize = 22.sp)
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(person.name, fontWeight = FontWeight.Black, fontSize = 20.sp, color = Color.Black)
-                Text(person.role, fontSize = 14.sp, color = Color.DarkGray)
-
+                Text(person.name, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = Color.Black)
+                Text(person.role, fontSize = 13.sp, color = Color.DarkGray)
                 LinearProgressIndicator(
                     progress = person.score / 5f,
-                    modifier = Modifier.padding(top = 10.dp).fillMaxWidth().height(6.dp).clip(CircleShape),
+                    modifier = Modifier.padding(top = 8.dp).fillMaxWidth().height(4.dp).clip(CircleShape),
                     color = PrdAccent,
-                    trackColor = PrdAccent.copy(0.15f),
-                    strokeCap = StrokeCap.Round
+                    trackColor = PrdAccent.copy(0.1f)
                 )
             }
-            Text("${person.score}", fontWeight = FontWeight.Black, color = PrdAccent, fontSize = 20.sp, modifier = Modifier.padding(start = 16.dp))
-        }
-    }
-}
-
-@Composable
-fun CustomBottomNav() {
-    Surface(
-        color = Color.White,
-        modifier = Modifier.fillMaxWidth(),
-        shadowElevation = 24.dp
-    ) {
-        Row(Modifier.padding(vertical = 16.dp).navigationBarsPadding(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Icon(Icons.Default.Dashboard, null, tint = PrdPrimary, modifier = Modifier.size(28.dp))
-            Icon(Icons.Default.People, null, tint = Color.LightGray, modifier = Modifier.size(28.dp))
-            Icon(Icons.Default.BarChart, null, tint = Color.LightGray, modifier = Modifier.size(28.dp))
-            Icon(Icons.Default.Settings, null, tint = Color.LightGray, modifier = Modifier.size(28.dp))
+            Text("${person.score}", fontWeight = FontWeight.Black, color = PrdAccent, fontSize = 20.sp, modifier = Modifier.padding(start = 12.dp))
         }
     }
 }
