@@ -36,6 +36,11 @@ class EmployeeViewModel(private val repository: EmployeeRepository) : ViewModel(
             repository.insertEmployee(employee)
         }
     }
+    // --- NEW CRUD OPERATIONS ---
+    fun updateEmployee(employee: Employee) {
+        viewModelScope.launch { repository.updateEmployee(employee) }
+    }
+
 
     fun deleteEmployee(employee: Employee) {
         viewModelScope.launch {
@@ -59,6 +64,13 @@ class EmployeeViewModel(private val repository: EmployeeRepository) : ViewModel(
         viewModelScope.launch {
             repository.insertTask(task)
         }
+    }
+    fun deleteTask(task: Task) {
+        viewModelScope.launch { repository.deleteTask(task) }
+    }
+
+    fun updateTask(task: Task) {
+        viewModelScope.launch { repository.updateTask(task) }
     }
 
     fun addEvaluation(performance: Performance) {

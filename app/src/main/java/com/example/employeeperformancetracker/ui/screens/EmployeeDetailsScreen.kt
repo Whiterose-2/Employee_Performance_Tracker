@@ -2,11 +2,12 @@ package com.example.employeeperformancetracker.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,11 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.employeeperformancetracker.data.Task
-import com.example.employeeperformancetracker.data.Performance
 import com.example.employeeperformancetracker.ui.EmployeeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -28,43 +26,101 @@ fun EmployeeDetailsScreen(
     employeeId: Int,
     viewModel: EmployeeViewModel,
     onNavigateBack: () -> Unit,
-    onAssignTaskClick: (Int) -> Unit, // Will use this later
-    onEvaluateClick: (Int) -> Unit    // Will use this later
+    onAssignTaskClick: (Int) -> Unit,
+    onEvaluateClick: (Int) -> Unit
 ) {
-    // Collect the specific employee, their tasks, and their evaluations
     val employee by viewModel.getEmployeeById(employeeId).collectAsState(initial = null)
     val tasks by viewModel.getTasksForEmployee(employeeId).collectAsState(initial = emptyList())
     val evaluations by viewModel.getEvaluationsForEmployee(employeeId).collectAsState(initial = emptyList())
 
-    val primaryColor = Color(0xFF3949AB) // Indigo
-    val backgroundColor = Color(0xFFFAFAFA) // Light Gray
+    // Dialog States for Update & Delete
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showEditDialog by remember { mutableStateOf(false) }
+
+    // Edit States
+    var editName by remember(employee) { mutableStateOf(employee?.name ?: "") }
+    var editRole by remember(employee) { mutableStateOf(employee?.role ?: "") }
+    var editDept by remember(employee) { mutableStateOf(employee?.department ?: "") }
+
+    val primaryColor = Color(0xFF3949AB)
+    val backgroundColor = Color(0xFFFAFAFA)
     val accentGreen = Color(0xFF43A047)
     val alertRed = Color(0xFFF44336)
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(backgroundColor)
-    ) {
-        // 1. Decorative Curved Top Background
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-                .background(
-                    color = primaryColor,
-                    shape = RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp)
-                )
+    if (employee == null) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = primaryColor)
+        }
+        return
+    }
+
+    // --- DELETE CONFIRMATION DIALOG ---
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text("Delete Employee?", fontWeight = FontWeight.Bold) },
+            text = { Text("Are you sure you want to remove ${employee!!.name}? This action cannot be undone.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.deleteEmployee(employee!!)
+                        showDeleteConfirm = false
+                        onNavigateBack() // Go back to list after deleting
+                    }
+                ) { Text("Delete", color = alertRed, fontWeight = FontWeight.Bold) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel", color = Color.Gray) }
+            }
         )
+    }
+
+    // --- EDIT EMPLOYEE DIALOG ---
+    if (showEditDialog) {
+        AlertDialog(
+            onDismissRequest = { showEditDialog = false },
+            title = { Text("Edit Employee", fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(value = editName, onValueChange = { editName = it }, label = { Text("Name") })
+                    OutlinedTextField(value = editRole, onValueChange = { editRole = it }, label = { Text("Role") })
+                    OutlinedTextField(value = editDept, onValueChange = { editDept = it }, label = { Text("Department") })
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.updateEmployee(employee!!.copy(name = editName, role = editRole, department = editDept))
+                        showEditDialog = false
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
+                ) { Text("Save Changes") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showEditDialog = false }) { Text("Cancel", color = Color.Gray) }
+            }
+        )
+    }
+
+    Box(modifier = Modifier.fillMaxSize().background(backgroundColor)) {
+        Box(modifier = Modifier.fillMaxWidth().height(220.dp).background(color = primaryColor, shape = RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp)))
 
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
-                    title = { Text("Employee Profile", color = Color.White, fontWeight = FontWeight.Bold) },
+                    title = { Text("Profile", color = Color.White, fontWeight = FontWeight.Bold) },
                     navigationIcon = {
-                        IconButton(onClick = onNavigateBack) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                        IconButton(onClick = onNavigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White) }
+                    },
+                    actions = {
+                        // NEW: Edit Button
+                        IconButton(onClick = { showEditDialog = true }) {
+                            Icon(Icons.Default.Edit, contentDescription = "Edit", tint = Color.White)
+                        }
+                        // NEW: Delete Button
+                        IconButton(onClick = { showDeleteConfirm = true }) {
+                            Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.White.copy(alpha = 0.8f))
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
@@ -72,229 +128,79 @@ fun EmployeeDetailsScreen(
             }
         ) { paddingValues ->
 
-            // If employee is null (still loading), show a loader
-            if (employee == null) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = primaryColor)
-                }
-            } else {
-                val emp = employee!! // Safe to unwrap now
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .padding(horizontal = 20.dp)
-                        .verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // 2. Main Profile Card (Overlapping the header)
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color.White),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            // Big Initials Avatar
-                            Box(
-                                modifier = Modifier
-                                    .size(80.dp)
-                                    .clip(CircleShape)
-                                    .background(primaryColor.copy(alpha = 0.1f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = emp.name.take(1).uppercase(),
-                                    fontSize = 32.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = primaryColor
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            Text(text = emp.name, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color.Black)
-                            Text(text = emp.role, fontSize = 16.sp, color = Color.DarkGray, fontWeight = FontWeight.Medium)
-
-                            Spacer(modifier = Modifier.height(16.dp))
-                            HorizontalDivider(color = Color.LightGray.copy(alpha = 0.5f))
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            // Contact Info Row
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                Column {
-                                    ProfileInfoItem(icon = Icons.Default.Home, label = emp.department)
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    ProfileInfoItem(icon = Icons.Default.DateRange, label = "Joined: ${emp.joiningDate}")
-                                }
-                                Column {
-                                    ProfileInfoItem(icon = Icons.Default.Email, label = emp.email)
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    ProfileInfoItem(icon = Icons.Default.Phone, label = emp.contact)
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    // 3. Action Buttons Row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        Button(
-                            onClick = { onAssignTaskClick(emp.id) },
-                            modifier = Modifier.weight(1f).height(50.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = primaryColor),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(20.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Assign Task")
-                        }
-
-                        Button(
-                            onClick = { onEvaluateClick(emp.id) },
-                            modifier = Modifier.weight(1f).height(50.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = accentGreen),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Icon(Icons.Default.Star, contentDescription = null, modifier = Modifier.size(20.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Evaluate")
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    // 4. Tasks Section
-                    SectionHeader(title = "Assigned Tasks (${tasks.size})", icon = Icons.Default.CheckCircle)
-                    if (tasks.isEmpty()) {
-                        EmptyStateMessage("No tasks assigned yet.")
-                    } else {
-                        tasks.forEach { task ->
-                            TaskItemCard(task = task, primaryColor = primaryColor, accentGreen = accentGreen)
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    // 5. Performance Reviews Section
-                    SectionHeader(title = "Performance Reviews (${evaluations.size})", icon = Icons.Default.Star)
-                    if (evaluations.isEmpty()) {
-                        EmptyStateMessage("No evaluations found.")
-                    } else {
-                        evaluations.forEach { review ->
-                            PerformanceItemCard(review = review, primaryColor = primaryColor)
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(40.dp))
-                }
-            }
-        }
-    }
-}
-
-// --- Helper Composables to keep the main code clean ---
-
-@Composable
-fun ProfileInfoItem(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(16.dp))
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(text = label, fontSize = 13.sp, color = Color.DarkGray)
-    }
-}
-
-@Composable
-fun SectionHeader(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, contentDescription = null, tint = Color(0xFF3949AB), modifier = Modifier.size(20.dp))
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(text = title, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.Black)
-    }
-}
-
-@Composable
-fun EmptyStateMessage(message: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Text(
-            text = message,
-            color = Color.Gray,
-            modifier = Modifier.padding(16.dp).fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-fun TaskItemCard(task: Task, primaryColor: Color, accentGreen: Color) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = task.description, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.Black)
-                Text(text = "Deadline: ${task.deadline}", fontSize = 12.sp, color = Color.Gray)
-            }
-
-            // Status Badge
-            Surface(
-                shape = RoundedCornerShape(8.dp),
-                color = if (task.status == "Completed") accentGreen.copy(alpha = 0.1f) else primaryColor.copy(alpha = 0.1f),
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(paddingValues).padding(horizontal = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = task.status,
-                    color = if (task.status == "Completed") accentGreen else primaryColor,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun PerformanceItemCard(review: Performance, primaryColor: Color) {
-    Card(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(text = "Date: ${review.date}", fontSize = 14.sp, color = Color.Gray)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Star, contentDescription = null, tint = Color(0xFFFFC107), modifier = Modifier.size(16.dp))
-                    Text(text = " ${review.overallRating}/5", fontWeight = FontWeight.Bold)
+                // PROFILE CARD
+                item {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color.White), elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)) {
+                        Column(modifier = Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(modifier = Modifier.size(80.dp).clip(CircleShape).background(primaryColor.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
+                                Text(employee!!.name.take(1), fontSize = 36.sp, fontWeight = FontWeight.Black, color = primaryColor)
+                            }
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(employee!!.name, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Color.Black)
+                            Text(employee!!.role, fontSize = 16.sp, color = primaryColor, fontWeight = FontWeight.Medium)
+                            Text(employee!!.department, fontSize = 14.sp, color = Color.Gray)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(24.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Button(onClick = { onAssignTaskClick(employeeId) }, modifier = Modifier.weight(1f).height(50.dp), colors = ButtonDefaults.buttonColors(containerColor = primaryColor), shape = RoundedCornerShape(12.dp)) {
+                            Text("Assign Task", fontWeight = FontWeight.Bold)
+                        }
+                        Button(onClick = { onEvaluateClick(employeeId) }, modifier = Modifier.weight(1f).height(50.dp), colors = ButtonDefaults.buttonColors(containerColor = accentGreen), shape = RoundedCornerShape(12.dp)) {
+                            Text("Evaluate", fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(32.dp))
                 }
+
+                // TASKS SECTION
+                item {
+                    Text("Assigned Tasks", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp))
+                    if (tasks.isEmpty()) {
+                        Text("No tasks assigned yet.", color = Color.Gray, modifier = Modifier.padding(bottom = 24.dp))
+                    }
+                }
+                items(tasks) { task ->
+                    Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp), elevation = CardDefaults.cardElevation(2.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(task.description, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.Black)
+                                Text("Due: ${task.deadline}", fontSize = 12.sp, color = Color.Gray)
+                            }
+                            // NEW: Task Delete Button
+                            IconButton(onClick = { viewModel.deleteTask(task) }) {
+                                Icon(Icons.Default.DeleteOutline, contentDescription = "Delete Task", tint = alertRed)
+                            }
+                        }
+                    }
+                }
+
+                // EVALUATIONS SECTION
+                item {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text("Performance History", fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp))
+                    if (evaluations.isEmpty()) {
+                        Text("No evaluations yet.", color = Color.Gray, modifier = Modifier.padding(bottom = 24.dp))
+                    }
+                }
+                items(evaluations) { eval ->
+                    Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp), elevation = CardDefaults.cardElevation(2.dp)) {
+                        Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Column {
+                                Text("Score: ${eval.overallRating} ★", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = accentGreen)
+                                Text("Date: ${eval.date}", fontSize = 12.sp, color = Color.Gray)
+                            }
+                            Text(if (eval.overallRating >= 4.0) "Excellent" else "Needs Review", fontWeight = FontWeight.Bold, color = primaryColor)
+                        }
+                    }
+                }
+                item { Spacer(modifier = Modifier.height(40.dp)) }
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Remarks: ${review.remarks}", fontSize = 14.sp, color = Color.DarkGray)
         }
     }
 }
