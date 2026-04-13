@@ -23,8 +23,8 @@ fun AppNavigation(viewModel: EmployeeViewModel) {
 
     Scaffold(
         bottomBar = {
-            // Hide the bar ONLY on the Welcome screen
-            if (currentRoute != "welcome") {
+            // Hide the bar on BOTH the Welcome and Login screens
+            if (currentRoute != "welcome" && currentRoute != "login") {
                 CustomBottomNav(
                     currentRoute = currentRoute,
                     onNavigate = { route ->
@@ -38,19 +38,38 @@ fun AppNavigation(viewModel: EmployeeViewModel) {
             }
         }
     ) { innerPadding ->
-        // innerPadding ensures the screen content sits ABOVE the navigation bar
         NavHost(
             navController = navController,
-            startDestination = "welcome",
+            startDestination = "welcome", // YOUR WELCOME SCREEN IS BACK IN CHARGE
             modifier = Modifier.padding(innerPadding)
         ) {
+
+            // --- 1. YOUR ORIGINAL WELCOME SCREEN ---
             composable("welcome") {
                 WelcomeScreen(
-                    onLoginClick = { navController.navigate("admin_dashboard") },
-                    onAdminClick = { navController.navigate("admin_dashboard") }
+                    // Both buttons now correctly route to the login screen
+                    onLoginClick = { navController.navigate("login") },
+                    onAdminClick = { navController.navigate("login") }
                 )
             }
 
+            // --- 2. THE NEW UNIFIED LOGIN SCREEN ---
+            composable("login") {
+                LoginScreen(
+                    onAdminLoginSuccess = {
+                        navController.navigate("admin_dashboard") {
+                            // Clears the backstack so they can't hit 'back' to go to login
+                            popUpTo("login") { inclusive = true }
+                            popUpTo("welcome") { inclusive = true }
+                        }
+                    },
+                    onEmployeeLoginSuccess = {
+                        // Placeholder for when you get permission to build the Employee side
+                    }
+                )
+            }
+
+            // --- ADMIN DASHBOARD ---
             composable("admin_dashboard") {
                 DashboardScreen(
                     onViewEmployeesClick = { navController.navigate("employee_list") },
