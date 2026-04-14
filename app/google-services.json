@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "796747538489",
+    "project_id": "secret-index-431715-d8",
+    "storage_bucket": "secret-index-431715-d8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:796747538489:android:cdfd2909ac6c86ad336de8",
+        "android_client_info": {
+          "package_name": "com.example.employeeperformancetracker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "796747538489-3pb07otlb6kdqt2mqo8cmqj8hmcnsij4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBmta6PJo2xxDCQ4kFr8UEASoLq7uV3XN4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "796747538489-3pb07otlb6kdqt2mqo8cmqj8hmcnsij4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
