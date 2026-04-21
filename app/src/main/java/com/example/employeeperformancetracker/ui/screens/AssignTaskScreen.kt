@@ -23,7 +23,7 @@ import com.example.employeeperformancetracker.ui.EmployeeViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AssignTaskScreen(
-    employeeId: Int,
+    employeeId: String, // UPDATED: Int to String for Firebase
     viewModel: EmployeeViewModel,
     onNavigateBack: () -> Unit
 ) {
@@ -133,10 +133,10 @@ fun AssignTaskScreen(
                             onClick = {
                                 if (description.isNotBlank() && deadline.isNotBlank()) {
                                     val newTask = Task(
-                                        employeeId = employeeId,
-                                        description = description,
-                                        status = "Pending", // Default PRD Status
-                                        deadline = deadline
+                                        employeeId = employeeId, // Passing String ID
+                                        taskDescription = description, // Matches data model property
+                                        status = "Pending",
+                                        dueDate = deadline // Matches data model property
                                     )
                                     viewModel.assignTask(newTask)
                                     onNavigateBack()

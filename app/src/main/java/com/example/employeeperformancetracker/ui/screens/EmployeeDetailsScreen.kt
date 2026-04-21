@@ -23,13 +23,16 @@ import com.example.employeeperformancetracker.ui.EmployeeViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EmployeeDetailsScreen(
-    employeeId: Int,
+    employeeId: String, // UPDATED: Int to String
     viewModel: EmployeeViewModel,
     onNavigateBack: () -> Unit,
-    onAssignTaskClick: (Int) -> Unit,
-    onEvaluateClick: (Int) -> Unit
+    onAssignTaskClick: (String) -> Unit, // UPDATED: Int to String
+    onEvaluateClick: (String) -> Unit // UPDATED: Int to String
 ) {
+    // UPDATED: viewModel method calls to use String ID
     val employee by viewModel.getEmployeeById(employeeId).collectAsState(initial = null)
+
+    // Note: Ensure these methods exist in your ViewModel or Repository taking String IDs
     val tasks by viewModel.getTasksForEmployee(employeeId).collectAsState(initial = emptyList())
     val evaluations by viewModel.getEvaluationsForEmployee(employeeId).collectAsState(initial = emptyList())
 
@@ -114,11 +117,9 @@ fun EmployeeDetailsScreen(
                         IconButton(onClick = onNavigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White) }
                     },
                     actions = {
-                        // NEW: Edit Button
                         IconButton(onClick = { showEditDialog = true }) {
                             Icon(Icons.Default.Edit, contentDescription = "Edit", tint = Color.White)
                         }
-                        // NEW: Delete Button
                         IconButton(onClick = { showDeleteConfirm = true }) {
                             Icon(Icons.Default.Delete, contentDescription = "Delete", tint = Color.White.copy(alpha = 0.8f))
                         }
@@ -169,10 +170,9 @@ fun EmployeeDetailsScreen(
                     Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp), elevation = CardDefaults.cardElevation(2.dp)) {
                         Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(task.description, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.Black)
-                                Text("Due: ${task.deadline}", fontSize = 12.sp, color = Color.Gray)
+                                Text(task.taskDescription, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.Black)
+                                Text("Due: ${task.dueDate}", fontSize = 12.sp, color = Color.Gray)
                             }
-                            // NEW: Task Delete Button
                             IconButton(onClick = { viewModel.deleteTask(task) }) {
                                 Icon(Icons.Default.DeleteOutline, contentDescription = "Delete Task", tint = alertRed)
                             }
@@ -192,10 +192,10 @@ fun EmployeeDetailsScreen(
                     Card(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp), elevation = CardDefaults.cardElevation(2.dp)) {
                         Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Column {
-                                Text("Score: ${eval.overallRating} ★", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = accentGreen)
-                                Text("Date: ${eval.date}", fontSize = 12.sp, color = Color.Gray)
+                                Text("Score: ${eval.rating} ★", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = accentGreen)
+                                Text("Month: ${eval.month}", fontSize = 12.sp, color = Color.Gray)
                             }
-                            Text(if (eval.overallRating >= 4.0) "Excellent" else "Needs Review", fontWeight = FontWeight.Bold, color = primaryColor)
+                            Text(if (eval.rating >= 4.0) "Excellent" else "Needs Review", fontWeight = FontWeight.Bold, color = primaryColor)
                         }
                     }
                 }

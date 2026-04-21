@@ -155,9 +155,9 @@ fun AppNavigation(viewModel: EmployeeViewModel) {
 
             composable(
                 route = "employee_details/{id}",
-                arguments = listOf(navArgument("id") { type = NavType.IntType })
+                arguments = listOf(navArgument("id") { type = NavType.StringType }) // UPDATED: IntType to StringType
             ) {
-                val id = it.arguments?.getInt("id") ?: 0
+                val id = it.arguments?.getString("id") ?: "" // UPDATED: getInt to getString
                 EmployeeDetailsScreen(
                     id,
                     viewModel,
@@ -169,16 +169,18 @@ fun AppNavigation(viewModel: EmployeeViewModel) {
 
             composable(
                 route = "assign_task/{id}",
-                arguments = listOf(navArgument("id") { type = NavType.IntType })
+                arguments = listOf(navArgument("id") { type = NavType.StringType }) // UPDATED: IntType to StringType
             ) {
-                AssignTaskScreen(it.arguments?.getInt("id") ?: 0, viewModel) { navController.popBackStack() }
+                val id = it.arguments?.getString("id") ?: "" // UPDATED: getInt to getString
+                AssignTaskScreen(id, viewModel) { navController.popBackStack() }
             }
 
             composable(
                 route = "evaluate_performance/{id}",
-                arguments = listOf(navArgument("id") { type = NavType.IntType })
+                arguments = listOf(navArgument("id") { type = NavType.StringType }) // UPDATED: IntType to StringType
             ) {
-                PerformanceEvaluationScreen(it.arguments?.getInt("id") ?: 0, viewModel) { navController.popBackStack() }
+                val id = it.arguments?.getString("id") ?: "" // UPDATED: getInt to getString
+                PerformanceEvaluationScreen(id, viewModel) { navController.popBackStack() }
             }
         }
     }

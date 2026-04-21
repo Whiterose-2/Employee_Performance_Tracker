@@ -29,9 +29,10 @@ import com.example.employeeperformancetracker.ui.EmployeeViewModel
 fun EmployeeListScreen(
     viewModel: EmployeeViewModel,
     onAddEmployeeClick: () -> Unit,
-    onEmployeeClick: (Int) -> Unit
+    onEmployeeClick: (String) -> Unit // CHANGED: Int to String for Firebase ID
 ) {
-    val employees by viewModel.employeeList.collectAsState()
+    // CHANGED: employeeList to allEmployees to match the updated ViewModel
+    val employees by viewModel.allEmployees.collectAsState()
 
     // Search state
     var searchQuery by remember { mutableStateOf("") }
@@ -167,7 +168,7 @@ fun EmployeeListScreen(
                         items(filteredEmployees) { employee ->
                             EmployeeItemPro(
                                 employee = employee,
-                                onClick = { onEmployeeClick(employee.id) }
+                                onClick = { onEmployeeClick(employee.id) } // CHANGED: employee.String to employee.id
                             )
                         }
                     }

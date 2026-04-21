@@ -26,7 +26,7 @@ import java.util.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PerformanceEvaluationScreen(
-    employeeId: Int,
+    employeeId: String, // UPDATED: Int to String for Firebase
     viewModel: EmployeeViewModel,
     onNavigateBack: () -> Unit
 ) {
@@ -144,8 +144,8 @@ fun PerformanceEvaluationScreen(
                                 focusedIndicatorColor = primaryColor,
                                 unfocusedIndicatorColor = Color.LightGray,
                                 cursorColor = primaryColor,
-                                focusedTextColor = Color.Black,   // FIXED: Makes typed text solid black
-                                unfocusedTextColor = Color.Black  // FIXED: Makes typed text solid black
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black
                             )
                         )
 
@@ -156,15 +156,10 @@ fun PerformanceEvaluationScreen(
                             onClick = {
                                 val currentDate = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
                                 val evaluation = Performance(
-                                    employeeId = employeeId,
-                                    date = currentDate,
-                                    qualityScore = qualityScore,
-                                    timelinessScore = timelinessScore,
-                                    attendanceScore = attendanceScore,
-                                    communicationScore = communicationScore,
-                                    innovationScore = innovationScore,
-                                    overallRating = overallRating,
-                                    remarks = remarks
+                                    employeeId = employeeId, // Passing String ID
+                                    month = currentDate, // Matching your Performance data class (date/month)
+                                    rating = overallRating.toDouble(), // Matching your Performance data class
+                                    feedback = remarks // Matching your Performance data class
                                 )
                                 viewModel.addEvaluation(evaluation)
                                 onNavigateBack()

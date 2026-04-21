@@ -1,15 +1,14 @@
 package com.example.employeeperformancetracker.data
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import com.google.firebase.database.IgnoreExtraProperties
 
-@Entity(tableName = "employees")
+@IgnoreExtraProperties
 data class Employee(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val name: String,
-    val role: String,
-    val department: String,
-    val joiningDate: String,
-    val email: String,
-    val contact: String
+    val id: String = "", // Firebase uses String IDs (push keys)
+    val name: String = "",
+    val role: String = "",
+    val department: String = "",
+    val joiningDate: String = "",
+    val email: String = "",
+    val contact: String = ""
 )

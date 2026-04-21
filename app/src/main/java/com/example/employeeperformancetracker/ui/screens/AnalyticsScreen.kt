@@ -14,7 +14,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -30,7 +29,8 @@ fun AnalyticsScreen(
     viewModel: EmployeeViewModel,
     onNavigateBack: () -> Unit
 ) {
-    val employees by viewModel.employeeList.collectAsState()
+    // UPDATED: Standardizing call names to match the updated ViewModel
+    val employees by viewModel.allEmployees.collectAsState()
     val evaluations by viewModel.allEvaluations.collectAsState()
 
     val primaryColor = Color(0xFF3949AB)
@@ -43,9 +43,10 @@ fun AnalyticsScreen(
     // 1. Calculate Average Rating Per Employee
     val employeeAverages = employees.map { emp ->
         val empEvals = evaluations.filter { it.employeeId == emp.id }
-        val avg = if (empEvals.isNotEmpty()) empEvals.map { it.overallRating }.average().toFloat() else 0f
+        // UPDATED: Using 'rating' property from our updated Performance model
+        val avg = if (empEvals.isNotEmpty()) empEvals.map { it.rating }.average().toFloat() else 0f
         emp to avg
-    }.filter { it.second > 0f } // Only show employees with ratings
+    }.filter { it.second > 0f }
 
     // 2. Top 3 Performers
     val topPerformers = employeeAverages.sortedByDescending { it.second }.take(3)
@@ -147,7 +148,7 @@ fun AnalyticsScreen(
                                 verticalAlignment = Alignment.Bottom
                             ) {
                                 employeeAverages.take(5).forEach { data ->
-                                    val heightPercentage = (data.second / 5f) // Scale out of 5 stars
+                                    val heightPercentage = (data.second / 5f)
                                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom) {
                                         Text(String.format("%.1f", data.second), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.DarkGray)
                                         Spacer(modifier = Modifier.height(4.dp))
@@ -159,7 +160,7 @@ fun AnalyticsScreen(
                                                 .background(primaryColor)
                                         )
                                         Spacer(modifier = Modifier.height(8.dp))
-                                        Text(data.first.name.take(4), fontSize = 10.sp, color = Color.Gray) // Truncate name to fit
+                                        Text(data.first.name.take(4), fontSize = 10.sp, color = Color.Gray)
                                     }
                                 }
                             }
